@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+
+{% block title %}Register - InventoryPro{% endblock %}
+
+{% block content %}
+<div class="glass-card" style="max-width: 400px; margin: 4rem auto;">
+    <h2>Create Account</h2>
+    <form id="registerForm" onsubmit="handleRegister(event)">
+        <div class="form-group">
+            <label>Full Name</label>
+            <input type="text" name="full_name" required>
+        </div>
+        <div class="form-group">
+            <label>Email</label>
+            <input type="email" name="email" required>
+        </div>
+        <div class="form-group">
+            <label>Password</label>
+            <input type="password" name="password" required>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%">Register</button>
+    </form>
+    <p style="margin-top: 1rem; text-align: center;">
+        Already have an account? <a href="/login">Login</a>
+    </p>
+</div>
+
+{% block scripts %}
+<script>
+    async function handleRegister(e) {
+        e.preventDefault();
+        const formData = new FormData(e.target);
+        const data = Object.fromEntries(formData.entries());
+
+        // Set default role to OWNER for self-registration
+        data.role = "owner";
+        data.tier = "basic"; // Default to basic tier
+
+        try {
+            const response = await fetch('/api/users/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(data)
+            });
+
+            if (response.ok) {
+                alert('Registration successful! Please login.');
+                window.location.href = '/login';
+            } else {
+                const err = await response.json();
+                alert('Registration failed: ' + err.detail);
+            }
+        } catch (error) {
+            console.error('Error:', error);
+        }
+    }
+</script>
+{% endblock %}
+{% endblock %}

@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Inventory System{% endblock %}</title>
+    <link rel="stylesheet" href="/static/css/styles.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <nav class="navbar glass-card">
+        <div class="logo">
+            <h1>📦 InventoryPro</h1>
+        </div>
+        <div class="nav-links">
+            {% if user %}
+            <a href="/dashboard" class="btn">Dashboard</a>
+            <a href="/stores" class="btn">Stores</a>
+            <button onclick="toggleTheme()" class="btn">🌓 Theme</button>
+            <button onclick="logout()" class="btn btn-primary">Logout</button>
+            {% else %}
+            <button onclick="toggleTheme()" class="btn">🌓 Theme</button>
+            <a href="/login" class="btn btn-primary">Login</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <div class="container">
+        {% block content %}{% endblock %}
+    </div>
+
+    <script>
+        function toggleTheme() {
+            const html = document.documentElement;
+            const current = html.getAttribute('data-theme');
+            const next = current === 'light' ? 'dark' : 'light';
+            html.setAttribute('data-theme', next);
+            localStorage.setItem('theme', next);
+        }
+
+        // Load saved theme
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        document.documentElement.setAttribute('data-theme', savedTheme);
+
+        function logout() {
+            localStorage.removeItem('token');
+            window.location.href = '/login';
+        }
+
+        // Add token to requests if present
+        // This is a simplified frontend logic. In a real app, you'd use a proper fetch wrapper.
+    </script>
+    {% block scripts %}{% endblock %}
+</body>
+
+</html>

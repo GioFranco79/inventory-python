@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block title %}Products - InventoryPro{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <h2>Inventory</h2>
+    <button onclick="showAddProductModal()" class="btn btn-primary">+ Add Product</button>
+</div>
+
+<div class="glass-card">
+    <table>
+        <thead>
+            <tr>
+                <th>Photo</th>
+                <th>Name</th>
+                <th>Barcode</th>
+                <th>Price</th>
+                <th>Stock</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody id="productsList">
+            <!-- Products loaded here -->
+        </tbody>
+    </table>
+</div>
+
+<!-- Add Product Modal -->
+<div id="addProductModal" class="glass-card"
+    style="display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 1000; width: 500px; max-height: 90vh; overflow-y: auto;">
+    <h3>Add Product</h3>
+    <form onsubmit="handleAddProduct(event)">
+        <input type="text" name="name" placeholder="Product Name" required>
+        <input type="text" name="barcode" placeholder="Barcode" required>
+        <input type="number" name="price" placeholder="Price" step="0.01" required>
+        <input type="number" name="quantity" placeholder="Quantity" required>
+        <input type="text" name="photo_url" placeholder="Photo URL">
+        <label>
+            <input type="checkbox" name="is_perishable" style="width: auto;"> Perishable
+        </label>
+        <input type="date" name="expiry_date" placeholder="Expiry Date">
+
+        <div style="display: flex; gap: 1rem; margin-top: 1rem;">
+            <button type="submit" class="btn btn-primary">Save</button>
+            <button type="button" onclick="hideAddProductModal()" class="btn">Cancel</button>
+        </div>
+    </form>
+</div>
+
+{% block scripts %}
+<script>
+    const token = localStorage.getItem('token');
+    const urlParams = new URLSearchParams(window.location.search);
+    const storeId = urlParams.get('store_id');
+
+    if (!storeId) {
+        window.location.href = '/stores';
+    }
+
+    function showAddProductModal() {
+        document.getElementById('addProductModal').style.display = 'block';
+    }
+
+    function hideAddProductModal() {
+        document.getElementById('addProductModal').style.display = 'none';
+        document.querySelector('#addProductModal form').reset();
+    }
+
+    async function loadProducts() {
+        try {
+            const res = await fetch(`/api/products/${storeId}`, {
+                headers: {
+                    'Authorization': `Bearer ${token}`
+                }
+            });
+
+            if (res.ok) {
+                const products = await res.json();
+                const tbody = document.getElementById('productsList');
+                tbody.innerHTML = products.map(p => `
+                    <tr>
+                        <td>
+                            ${p.photo_url ? `<img src="${p.photo_url}" alt="${p.name}" style="width: 50px; height: 50px; object-fit: cover; border-radius: 4px;">` : '<div style="width: 50px; height: 50px; background: #eee; border-radius: 4px; display: flex; align-items: center; justify-content: center;">📷</div>'}
+                        </td>
+                        <td>${p.name}</td>
+                        <td>${p.barcode}</td>
+                        <td>$${p.price.toFixed(2)}</td>
+                        <td>${p.quantity}</td>
+                        <td>
+                            <button class="btn" style="padding: 0.25rem 0.5rem; font-size: 0.8rem;">Edit</button>
+                        </td>
+                    </tr>
+                `).join('');
+            } else {
+                console.error('Failed to load products');
+                if (res.status === 401) window.location.href = '/login';
+            }
+        } catch (error) {
+            console.error('Error loading products:', error);
+        }
+    }
+
+    async function handleAddProduct(event) {
+        event.preventDefault();
+        const formData = new FormData(event.target);
+        const data = {
+            name: formData.get('name'),
+            barcode: formData.get('barcode'),
+            price: parseFloat(formData.get('price')),
+            quantity: parseInt(formData.get('quantity')),
+            photo_url: formData.get('photo_url') || null,
+            is_perishable: formData.get('is_perishable') === 'on',
+            expiry_date: formData.get('expiry_date') || null
+        };
+
+        try {
+            const res = await fetch(`/api/products/?store_id=${storeId}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${token}`
+                },
+                body: JSON.stringify(data)
+            });
+
+            if (res.ok) {
+                hideAddProductModal();
+                loadProducts();
+            } else {
+                const err = await res.json();
+                alert(err.detail || 'Failed to add product');
+            }
+        } catch (error) {
+            console.error('Error adding product:', error);
+            alert('An error occurred');
+        }
+    }
+
+    // Initial load
+    loadProducts();
+</script>
+{% endblock %}
+{% endblock %}

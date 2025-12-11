@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - InventoryPro{% endblock %}
+
+{% block content %}
+<div class="grid">
+    <div class="glass-card">
+        <h3>📊 Sales Overview</h3>
+        <div id="salesMetrics">Loading...</div>
+    </div>
+    <div class="glass-card">
+        <h3>🏆 Top Products</h3>
+        <div id="topProducts">Loading...</div>
+    </div>
+    <div class="glass-card">
+        <h3>⚠️ Low Stock Alerts</h3>
+        <div id="stockAlerts">Loading...</div>
+    </div>
+</div>
+
+<div class="glass-card" style="margin-top: 2rem;">
+    <h3>Quick Actions</h3>
+    <div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));">
+        <a href="/stores" class="btn btn-primary" style="text-align: center; text-decoration: none;">Manage Stores</a>
+        <button onclick="alert('Feature coming soon')" class="btn"
+            style="background: var(--accent-color); color: white;">Generate Report</button>
+    </div>
+</div>
+
+{% block scripts %}
+<script>
+    async function loadDashboard() {
+        try {
+            const token = localStorage.getItem('token');
+            if (!token) {
+                document.getElementById('topProducts').innerHTML = `
+                    <p>Most Sold: <strong>${metrics.most_sold ? metrics.most_sold.name : 'N/A'}</strong></p>
+                    <p>Least Sold: <strong>${metrics.least_sold ? metrics.least_sold.name : 'N/A'}</strong></p>
+                `;
+
+                document.getElementById('stockAlerts').innerHTML = `
+                    <p>Highest: <strong>${metrics.highest_stock ? metrics.highest_stock.name : 'N/A'}</strong> (${metrics.highest_stock ? metrics.highest_stock.quantity : 0})</p>
+                    <p>Lowest: <strong>${metrics.lowest_stock ? metrics.lowest_stock.name : 'N/A'}</strong> (${metrics.lowest_stock ? metrics.lowest_stock.quantity : 0})</p>
+                `;
+            } else {
+                document.getElementById('salesMetrics').innerHTML = "No stores found.";
+                document.getElementById('topProducts').innerHTML = "";
+                document.getElementById('stockAlerts').innerHTML = "";
+            }
+        } catch (error) {
+            console.error('Error loading dashboard:', error);
+        }
+    }
+
+    loadDashboard();
+</script>
+{% endblock %}
+{% endblock %}
